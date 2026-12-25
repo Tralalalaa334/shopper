@@ -1,0 +1,271 @@
+/*
+ * Inspector Shopper service worker.
+ *
+ * IMPORTANT: change VERSION every time you upload new files. That is what tells
+ * installed phones that there is an update.
+ */
+const VERSION = '1.10.2';
+
+const PREFIX = 'inspector-shopper-';
+const CACHE = PREFIX + VERSION;
+const SHELL = [
+  './',
+  'index.html',
+  'styles.css',
+  'price-client.js',
+  'shop.js',
+  'photos.js',
+  'tips.js',
+  'savings.js',
+  'produce.js',
+  'favorites.js',
+  'recipes.js',
+  'app.js',
+  'manifest.json',
+  'fonts/playpen-sans-hebrew.woff2',
+  'art/badge.webp',
+  'art/box-0.webp',
+  'art/box-1.webp',
+  'art/box-2.webp',
+  'art/checked-0.webp',
+  'art/checked-1.webp',
+  'art/checked-2.webp',
+  'art/clothing.webp',
+  'art/frog.webp',
+  'art/groceries.webp',
+  'art/home.webp',
+  'art/laundry.webp',
+  'art/lines.webp',
+  'art/other.webp',
+  'art/paper.jpg',
+  'art/part-later.webp',
+  'art/part-remember.webp',
+  'art/part-talk.webp',
+  'art/pharma.webp',
+  'art/plus.webp',
+  'art/produce-clementine.webp',
+  'art/produce-cucumber.webp',
+  'art/produce-garlic.webp',
+  'art/produce-grapefruit.webp',
+  'art/produce-green-apple.webp',
+  'art/produce-lemon.webp',
+  'art/produce-lettuce.webp',
+  'art/produce-onion.webp',
+  'art/produce-orange.webp',
+  'art/produce-other-fruit.webp',
+  'art/produce-other-vegetables.webp',
+  'art/produce-peach.webp',
+  'art/produce-pepper.webp',
+  'art/produce-plum.webp',
+  'art/produce-red-apple.webp',
+  'art/produce-sweet-potato.webp',
+  'art/produce-tomato.webp',
+  'art/schedule.webp',
+  'art/slip.webp',
+  'art/spiral.webp',
+  'art/staple-bag.webp',
+  'art/staple-bread.webp',
+  'art/staple-cheese.webp',
+  'art/staple-cleaning-spray.webp',
+  'art/staple-coffee.webp',
+  'art/staple-cottage.webp',
+  'art/staple-diapers.webp',
+  'art/staple-dish-soap.webp',
+  'art/staple-dishwasher-capsules.webp',
+  'art/staple-eggs.webp',
+  'art/staple-hand-soap.webp',
+  'art/staple-laundry-capsules.webp',
+  'art/staple-laundry.webp',
+  'art/staple-milk.webp',
+  'art/staple-paper-towels.webp',
+  'art/staple-pasta.webp',
+  'art/staple-rice.webp',
+  'art/staple-toilet-paper.webp',
+  'art/staple-white-cheese.webp',
+  'art/staple-wipes.webp',
+  'art/staple-beef.webp',
+  'art/staple-bottle.webp',
+  'art/staple-box.webp',
+  'art/staple-butter.webp',
+  'art/staple-can.webp',
+  'art/staple-chicken.webp',
+  'art/staple-chocolate.webp',
+  'art/staple-cookies.webp',
+  'art/staple-drink.webp',
+  'art/staple-fish.webp',
+  'art/staple-frozen.webp',
+  'art/staple-herbs.webp',
+  'art/staple-hummus.webp',
+  'art/staple-jar.webp',
+  'art/staple-juice.webp',
+  'art/staple-legumes.webp',
+  'art/staple-patties.webp',
+  'art/staple-sausages.webp',
+  'art/staple-shampoo.webp',
+  'art/staple-snack.webp',
+  'art/staple-spice.webp',
+  'art/staple-tofu.webp',
+  'art/staple-trash-bags.webp',
+  'art/staple-yogurt.webp',
+  'art/staple-baking-powder.webp',
+  'art/staple-barley-soup.webp',
+  'art/staple-barley.webp',
+  'art/staple-basil.webp',
+  'art/staple-bay-leaves.webp',
+  'art/staple-beetroot.webp',
+  'art/staple-black-beans.webp',
+  'art/staple-black-pepper.webp',
+  'art/staple-broccoli.webp',
+  'art/staple-butternut.webp',
+  'art/staple-canned-mushrooms.webp',
+  'art/staple-carrot.webp',
+  'art/staple-celery.webp',
+  'art/staple-challah.webp',
+  'art/staple-cheese-bites.webp',
+  'art/staple-chickpeas.webp',
+  'art/staple-chilli.webp',
+  'art/staple-chocolate-chips.webp',
+  'art/staple-coconut-milk.webp',
+  'art/staple-cornflour.webp',
+  'art/staple-cranberries.webp',
+  'art/staple-flour.webp',
+  'art/staple-ginger.webp',
+  'art/staple-grated-cheese.webp',
+  'art/staple-honey.webp',
+  'art/staple-kubbeh-soup.webp',
+  'art/staple-lasagna-sheets.webp',
+  'art/staple-lasagna.webp',
+  'art/staple-leek.webp',
+  'art/staple-mint.webp',
+  'art/staple-mushrooms.webp',
+  'art/staple-noodles.webp',
+  'art/staple-oats.webp',
+  'art/staple-orange-soup.webp',
+  'art/staple-pie.webp',
+  'art/staple-potato.webp',
+  'art/staple-pumpkin.webp',
+  'art/staple-quinoa-salad.webp',
+  'art/staple-quinoa.webp',
+  'art/staple-red-beans.webp',
+  'art/staple-red-onion.webp',
+  'art/staple-salt.webp',
+  'art/staple-semolina.webp',
+  'art/staple-sesame-oil.webp',
+  'art/staple-sour-cream.webp',
+  'art/staple-soy-sauce.webp',
+  'art/staple-spinach.webp',
+  'art/staple-stir-fry.webp',
+  'art/staple-sugar.webp',
+  'art/staple-tahini.webp',
+  'art/staple-tomato-paste.webp',
+  'art/staple-tortillas.webp',
+  'art/staple-vinegar.webp',
+  'art/staple-walnuts.webp',
+  'art/staple-yeast.webp',
+  'art/staple-white-wine.webp',
+  'art/staple-grape-juice.webp',
+  'art/staple-brown-sugar.webp',
+  'art/staple-vanilla.webp',
+  'art/staple-baking-soda.webp',
+  'art/staple-red-wine.webp',
+  'art/staple-water.webp',
+  'art/staple-tea.webp',
+  'art/staple-cereal.webp',
+  'art/staple-jam.webp',
+  'art/staple-olives.webp',
+  'art/staple-pickles.webp',
+  'art/staple-corn.webp',
+  'art/staple-ice-cream.webp',
+  'art/staple-crackers.webp',
+  'art/staple-bananas.webp',
+  'art/staple-grapes.webp',
+  'art/staple-strawberries.webp',
+  'art/staple-watermelon.webp',
+  'art/staple-pear.webp',
+  'art/staple-mango.webp',
+  'art/staple-pomegranate.webp',
+  'art/staple-avocado.webp',
+  'art/staple-melon.webp',
+  'art/staple-dates.webp',
+  'art/staple-aubergine.webp',
+  'art/staple-courgette.webp',
+  'art/staple-cabbage.webp',
+  'art/staple-cauliflower.webp',
+  'art/staple-corn-cobs.webp',
+  'art/staple-fruit-yogurt.webp',
+  'art/staple-shakshuka.webp',
+  'art/staple-pizza.webp',
+  'art/staple-pasta-sauce.webp',
+  'art/staple-mac-cheese.webp',
+  'art/staple-baked-fish.webp',
+  'art/staple-mujaddara.webp',
+  'art/staple-couscous.webp',
+  'art/staple-chopped-salad.webp',
+  'art/staple-falafel.webp',
+  'art/staple-latkes.webp',
+  'art/staple-sushi.webp',
+  'art/staple-pancakes.webp',
+  'art/staple-chocolate-cake.webp',
+  'art/staple-cheesecake.webp',
+  'art/staple-green-soup.webp',
+  'art/store-baladi.webp',
+  'art/store-carrefour.webp',
+  'art/store-rami-levy.webp',
+  'art/store-separate-produce.webp',
+  'art/store-shufersal.webp',
+  'art/store-victory.webp',
+  'art/strike-0.webp',
+  'art/strike-1.webp',
+  'art/tape-clothing.webp',
+  'art/tape-groceries.webp',
+  'art/tape-home.webp',
+  'art/tape-other.webp',
+  'art/tape-pharma.webp',
+  'art/tape-tasks.webp',
+  'art/tasks.webp',
+  'art/under.webp',
+  'icons/shared-list-192.png',
+  'icons/shared-list-512.png',
+  'icons/shared-list-apple-180.png',
+  'icons/shared-list-maskable-512.png'
+];
+
+// All files of one version are stored together, so versions never mix.
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      cache.addAll(SHELL.map((url) => new Request(url, { cache: 'reload' }))))
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((name) => name.startsWith(PREFIX) && name !== CACHE)
+      .map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+// The app sends this when someone taps "Update".
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  // API calls go straight to the network and are never stored here. app.js does
+  // the network-first part: it falls back to its own saved copy of the list.
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // App files: cache first, network as a fallback.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = request.mode === 'navigate' ? 'index.html' : request;
+    const saved = await cache.match(key, { ignoreSearch: true });
+    return saved || fetch(request);
+  })());
+});

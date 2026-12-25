@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>הרשימה המשותפת</title>
+  <meta name="description" content="הרשימה המשותפת מבית Inspector Shopper">
+  <meta name="theme-color" content="#f6efdf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="הרשימה המשותפת">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/shared-list-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/shared-list-apple-180.png">
+  <link rel="preload" href="fonts/playpen-sans-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="price-client.js" defer></script>
+  <script src="shop.js" defer></script>
+  <script src="photos.js" defer></script>
+  <script src="tips.js" defer></script>
+  <script src="savings.js" defer></script>
+  <script src="produce.js" defer></script>
+  <script src="favorites.js" defer></script>
+  <script src="recipes.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="spiral" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="top-row">
+      <h1 id="page-title">הרשימה המשותפת</h1>
+      <button id="toggle-tools" class="icon-button" type="button" aria-expanded="false" aria-controls="tools" data-i18n-label="more">
+        <svg class="dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>
+      </button>
+    </div>
+    <span id="sync-status" class="status" role="status" data-state="syncing"></span>
+    <div id="tools" hidden>
+      <div class="tool-row">
+        <input id="search" class="search" type="search" autocomplete="off" enterkeyhint="search"
+               data-i18n-placeholder="search" data-i18n-label="search">
+        <button id="refresh" class="icon-button" type="button" data-i18n-label="refresh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>
+        </button>
+        <button id="open-settings" class="icon-button" type="button" data-i18n-label="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
+        </button>
+      </div>
+      <button id="open-rules" class="link-button" type="button" data-i18n="rulesTitle" hidden></button>
+      <button id="open-favorites" class="link-button" type="button" data-i18n="favoritesTitle" hidden></button>
+      <button id="open-recipes" class="link-button" type="button" data-i18n="recipesTitle" hidden></button>
+      <div id="category-filter" class="words" role="group" data-i18n-label="filterCategory"></div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden>
+    <p id="banner-text"></p>
+    <button id="banner-action" type="button" class="link-button"></button>
+  </div>
+
+  <div class="book">
+    <main id="items" aria-live="off"></main>
+    <div id="list-tabs" class="tabs" role="group" data-i18n-label="lists" hidden></div>
+  </div>
+
+  <div class="bottom">
+    <div id="ask" class="ask" hidden>
+      <p id="ask-text" role="status" dir="auto"></p>
+      <div id="ask-lists" role="group" aria-labelledby="ask-text"></div>
+    </div>
+    <button id="split" type="button" class="split" hidden></button>
+    <div id="order-bar" class="order-bar" hidden>
+      <p id="order-note"></p>
+      <button id="order-cancel" type="button" data-i18n="orderCancel" hidden></button>
+      <button id="order" class="secondary" type="button"></button>
+    </div>
+    <form id="quick-add" class="quick-add">
+      <button type="submit" data-i18n-label="add"></button>
+      <input id="quick-title" maxlength="120" autocomplete="off" dir="auto" enterkeyhint="done">
+      <datalist id="known-titles"></datalist>
+    </form>
+  </div>
+
+  <div id="news" class="ask news" role="status" hidden></div>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-action" type="button" hidden></button>
+  </div>
+
+  <dialog id="item-dialog" aria-labelledby="item-heading">
+    <form id="item-form" novalidate>
+      <h2 id="item-heading"></h2>
+      <label><span data-i18n="title"></span>
+        <input name="title" maxlength="120" autocomplete="off" dir="auto" enterkeyhint="done" required>
+      </label>
+      <div id="task-fields" class="fields" hidden>
+        <div id="task-people" class="words" role="group" data-i18n-label="assignedTo"></div>
+        <div id="task-places" class="words" role="group" data-i18n-label="place"></div>
+      </div>
+      <label><span id="list-label"></span>
+        <select name="list"></select>
+      </label>
+      <div class="pair" id="shopping-fields">
+        <label id="quantity-field"><span data-i18n="quantity"></span>
+          <input name="quantity" maxlength="40" autocomplete="off" dir="auto" enterkeyhint="done">
+        </label>
+        <label><span data-i18n="category"></span>
+          <select name="category"></select>
+        </label>
+      </div>
+      <label id="person-field"><span data-i18n="assignedTo"></span>
+        <input name="assignedTo" maxlength="60" autocomplete="off" dir="auto" enterkeyhint="done" list="known-people">
+      </label>
+      <datalist id="known-people"></datalist>
+      <label><span id="notes-label"></span>
+        <textarea name="notes" maxlength="500" rows="2" dir="auto"></textarea>
+      </label>
+      <div id="task-reminder" class="fields" hidden>
+        <div class="pair">
+          <label><span data-i18n="reminderDate"></span><input name="date" type="date"></label>
+          <label><span data-i18n="reminderTime"></span><input name="time" type="time"></label>
+        </div>
+        <label class="tick"><input name="hide" type="checkbox"><span data-i18n="hideTitle"></span></label>
+        <a id="remind" class="secondary" href="#" target="_blank" rel="noopener noreferrer" data-i18n="remind"></a>
+        <p class="hint" data-i18n="remindHint"></p>
+      </div>
+      <p id="item-meta" class="hint"></p>
+      <p id="item-message" class="form-message" role="status"></p>
+      <div class="actions">
+        <button type="submit" class="primary" data-i18n="save"></button>
+        <button type="button" id="delete-item" class="danger" data-i18n="delete"></button>
+        <button type="button" class="secondary" data-close data-i18n="cancel"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-heading">
+    <img id="welcome-badge" class="badge" src="art/badge.webp" alt="" hidden>
+    <form id="settings-form" novalidate>
+      <h2 id="settings-heading" tabindex="-1" autofocus></h2>
+      <p id="settings-intro" class="hint" data-i18n="welcomeText"></p>
+      <label><span data-i18n="language"></span>
+        <select name="lang">
+          <option value="en">English</option>
+          <option value="he">עברית</option>
+        </select>
+      </label>
+      <p id="ios-hint" class="notice" data-i18n="iosHint" hidden></p>
+      <button type="button" id="install" class="secondary wide" data-i18n="install" hidden></button>
+      <label><span data-i18n="yourName"></span>
+        <input name="user" maxlength="60" autocomplete="given-name" dir="auto" required>
+      </label>
+      <div id="connection-fields" class="fields">
+      <label><span data-i18n="apiUrl"></span>
+        <input name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+               spellcheck="false" dir="ltr" required>
+      </label>
+      <label><span data-i18n="passcode"></span>
+        <input name="token" type="password" autocomplete="off" autocapitalize="off"
+               spellcheck="false" dir="ltr" required>
+      </label>
+      </div>
+      <div id="price-fields" class="fields" hidden>
+        <p class="hint" data-i18n="pricesText"></p>
+        <label><span data-i18n="pricesUrl"></span>
+          <input name="priceUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+                 spellcheck="false" dir="ltr">
+        </label>
+        <label><span data-i18n="pricesToken"></span>
+          <input name="priceToken" type="password" autocomplete="off" autocapitalize="off"
+                 spellcheck="false" dir="ltr">
+        </label>
+        <p id="photo-state" class="hint"></p>
+      </div>
+      <div id="price-app" class="fields" hidden>
+        <p id="price-app-text" class="hint"></p>
+        <button type="button" id="price-app-button" class="secondary wide"></button>
+      </div>
+      <p id="settings-message" class="form-message" role="alert"></p>
+      <div class="actions">
+        <button type="submit" id="save-settings" class="primary" data-i18n="connect"></button>
+        <button type="button" id="close-settings" class="secondary" data-close data-i18n="cancel"></button>
+      </div>
+      <div id="settings-extra" class="extra">
+        <button type="button" id="invite" class="secondary wide" data-i18n="invite"></button>
+        <p class="hint" data-i18n="inviteHint"></p>
+        <button type="button" id="disconnect" class="danger wide" data-i18n="disconnect"></button>
+      </div>
+      <img id="made-by-badge" class="badge" src="art/badge.webp" alt="" hidden>
+      <p class="hint made-by" dir="rtl" lang="he">הרשימה המשותפת מבית Inspector Shopper</p>
+    </form>
+  </dialog>
+
+  <dialog id="order-dialog" aria-labelledby="order-heading">
+    <div class="spiral" aria-hidden="true"></div>
+    <form id="order-form" novalidate>
+      <div class="order-head">
+        <button id="order-back" class="back" type="button" data-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.3C9 11.700 15 12.400 20 11.900M14 5.500C16 8 18 10 20.200 12C18 14 16 16 13.800 18.500"/></svg><span data-i18n="back"></span>
+        </button>
+        <h2 id="order-heading" tabindex="-1" autofocus></h2>
+      </div>
+      <div id="order-body" class="fields"></div>
+      <p id="order-message" class="form-message" role="alert"></p>
+      <div class="actions">
+        <button type="submit" id="order-next" class="primary"></button>
+        <button type="button" id="order-save" class="secondary" data-i18n="saveOnly"></button>
+        <button type="button" id="order-copy" class="secondary" data-i18n="copy"></button>
+        <button type="button" id="order-undo" class="danger" data-i18n="orderCancel"></button>
+        <button type="button" id="order-close" class="secondary" data-close></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="recipe-dialog" class="window" aria-labelledby="recipe-heading">
+    <div class="window-paper">
+      <h2 id="recipe-heading" tabindex="-1" autofocus data-i18n="recipeOffer"></h2>
+      <p id="recipe-name"></p>
+      <div id="recipe-body" class="tiles"></div>
+      <p id="recipe-empty" class="hint" data-i18n="recipeEmpty" hidden></p>
+      <button type="button" id="recipe-add" class="primary"></button>
+      <button type="button" class="secondary" data-close data-i18n="close"></button>
+    </div>
+  </dialog>
+
+  <dialog id="product-dialog" class="window" aria-labelledby="product-heading">
+    <div class="window-paper">
+      <h2 id="product-heading" tabindex="-1" autofocus></h2>
+      <div id="product-body"></div>
+      <p id="photo-credit" class="hint" data-i18n="photoCredit" hidden></p>
+      <input id="product-camera" type="file" accept="image/*" capture="environment" hidden>
+      <p id="product-message" class="form-message" role="alert"></p>
+      <div class="two">
+        <button type="button" id="product-once" class="secondary" data-i18n="onlyNow"></button>
+        <button type="button" id="product-always" class="primary" data-i18n="fromNowOn"></button>
+      </div>
+      <button type="button" class="link-button" data-close data-i18n="close"></button>
+    </div>
+  </dialog>
+
+  <dialog id="split-dialog" class="window" aria-labelledby="split-heading">
+    <div class="window-paper">
+      <h2 id="split-heading" tabindex="-1" autofocus></h2>
+      <div id="split-body"></div>
+      <button type="button" id="split-link" class="secondary"></button>
+      <button type="button" class="link-button" data-close data-i18n="close"></button>
+    </div>
+  </dialog>
+
+  <dialog id="shop-dialog" class="page" aria-labelledby="shop-title">
+    <div class="spiral" aria-hidden="true"></div>
+    <div class="top shop-top">
+      <button id="shop-back" class="back" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.3C9 11.700 15 12.400 20 11.900M14 5.500C16 8 18 10 20.200 12C18 14 16 16 13.800 18.500"/></svg><span data-i18n="back"></span>
+      </button>
+      <h2 id="shop-title" tabindex="-1" autofocus></h2>
+    </div>
+    <div id="shop-body"></div>
+    <p id="shop-message" class="form-message" role="alert"></p>
+    <button id="shop-anyway" class="link-button" type="button" data-i18n="addAnyway" hidden></button>
+    <div id="shop-foot"></div>
+  </dialog>
+
+  <noscript>This app needs JavaScript.</noscript>
+</body>
+</html>
